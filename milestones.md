@@ -3,8 +3,8 @@
 Don't start a milestone until the previous one's **Gate** passes. Each milestone ends with a commit
 
 ## M0: Skeleton (about 1 hr)
-- [ x ] Create the repo with `pyproject.toml`, `Dockerfile` and `docker-compose.yml` (api, postgres, redis)
-- [ ] `app/main.py` with `/health` and `/docs`
+- [x] Create the repo with `pyproject.toml`, `Dockerfile` and `docker-compose.yml` (api, postgres, redis)
+- [x] `app/main.py` with `/health` and `/docs`
 - [ ] `config.py` reading env vars (`JWT_SECRET`, `WEBHOOK_SECRET`, `EVAL_ENABLED`)
 - [ ] Alembic is set up and runs
 - [ ] One error format via `core/errors.py` (`{"error": {"code","message","details"}}`)

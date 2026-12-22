@@ -35,6 +35,11 @@ def create_app() -> FastAPI:
     async def health():
         return {"status": "ok"}
 
+    @app.get("/", tags=["meta"])
+    async def home():
+        return {"message": "API is running"}
+    
+
     @app.get("/ready", tags=["meta"])
     async def ready():
         # M0 stub: later checks Postgres and Redis connectivity.

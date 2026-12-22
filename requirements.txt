@@ -6,7 +6,7 @@ pydantic-settings>=2.3
 sse-starlette>=2.1          # SSE for /api/orders/:id/track
 
 # Database
-SQLAlchemy[asyncio]>=2.0.30
+sqlalchemy[asyncio]>=2.0.30
 asyncpg>=0.29
 alembic>=1.13
 
