@@ -1,0 +1,60 @@
+from enum import Enum
+
+from fastapi import APIRouter, Header
+from pydantic import BaseModel, Field
+
+from app.core.errors import not_implemented
+
+router = APIRouter(prefix="/orders", tags=["orders"])
+
+
+class OrderStatus(str, Enum):
+    PLACED = "PLACED"
+    ACCEPTED = "ACCEPTED"
+    READY = "READY"
+    PICKED_UP = "PICKED_UP"
+    DELIVERED = "DELIVERED"
+    CANCELLED = "CANCELLED"
+
+
+class OrderItem(BaseModel):
+    name: str = Field(min_length=1)
+    quantity: int = Field(gt=0)
+    unit_price: float = Field(gt=0)
+
+
+class CreateOrderRequest(BaseModel):
+    restaurant_id: str
+    items: list[OrderItem] = Field(min_length=1)
+    delivery_lat: float = Field(ge=-90, le=90)
+    delivery_lng: float = Field(ge=-180, le=180)
+
+
+class StatusUpdateRequest(BaseModel):
+    status: OrderStatus
+
+
+class OrderResponse(BaseModel):
+    id: str
+    status: OrderStatus
+    total: float
+    rider_id: str | None = None
+    eta_seconds: int | None = None
+
+
+@router.post("", response_model=OrderResponse, status_code=201)
+async def create_order(
+    body: CreateOrderRequest,
+    idempotency_key: str = Header(min_length=1, alias="Idempotency-Key"),
+):
+    raise not_implemented("M2")
+
+
+@router.post("/{order_id}/status", response_model=OrderResponse)
+async def update_order_status(order_id: str, body: StatusUpdateRequest):
+    raise not_implemented("M2")
+
+
+@router.get("/{order_id}", response_model=OrderResponse)
+async def get_order(order_id: str):
+    raise not_implemented("M2")
