@@ -37,7 +37,7 @@ def _body(code: str, message: str, details: Any = None) -> dict:
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def app_error_handler(_: Request, exc: AppError) -> JSONResponse:
-        return JSONResponse(exc.status_code, _body(exc.code, exc.message, exc.details))
+        return JSONResponse(_body(exc.code, exc.message, exc.details),exc.status_code)
 
     @app.exception_handler(RequestValidationError)
     async def validation_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
@@ -46,15 +46,17 @@ def register_error_handlers(app: FastAPI) -> None:
             for e in exc.errors()
         ]
         return JSONResponse(
-            422, _body("VALIDATION_ERROR", "Request validation failed", details)
+            _body("VALIDATION_ERROR", "Request validation failed", details),
+            422
         )
 
     @app.exception_handler(StarletteHTTPException)
     async def http_handler(_: Request, exc: StarletteHTTPException) -> JSONResponse:
         return JSONResponse(
-            exc.status_code, _body(f"HTTP_{exc.status_code}", str(exc.detail))
+        _body(f"HTTP_{exc.status_code}", str(exc.detail),
+             exc.status_code,)
         )
 
     @app.exception_handler(Exception)
     async def unhandled_handler(_: Request, exc: Exception) -> JSONResponse:
-        return JSONResponse(500, _body("INTERNAL_ERROR", "Internal server error"))
+        return JSONResponse(_body("INTERNAL_ERROR", "Internal server error"),500)
