@@ -107,4 +107,3 @@ Build it in this order:
 ## Priorities if time runs short
 Cut in this order: bonus, then M7's LLM part (keep the deterministic fallback), then the M6 ETA smoothing. Don't cut M2, M3 or M5, since they're worth 45 of the 100 points and most of the viva questions.
 
-Shall I begin M0 and M1 now?
