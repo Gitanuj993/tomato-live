@@ -49,6 +49,10 @@ class ActorsResponse(BaseModel):
     restaurants: list[TokenActor]
     customers: list[TokenActor]
 
+def _jitter() -> float:
+    # ~ +/- 1 km
+    return random.uniform(-0.009, 0.009)
+
 
 @router.post("/actors", response_model=ActorsResponse)
 async def create_actors(body: ActorsRequest):
