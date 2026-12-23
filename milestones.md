@@ -5,15 +5,15 @@ Don't start a milestone until the previous one's **Gate** passes. Each milestone
 ## M0: Skeleton (about 1 hr)
 - [x] Create the repo with `pyproject.toml`, `Dockerfile` and `docker-compose.yml` (api, postgres, redis)
 - [x] `app/main.py` with `/health` and `/docs`
-- [ ] `config.py` reading env vars (`JWT_SECRET`, `WEBHOOK_SECRET`, `EVAL_ENABLED`)
+- [x] `config.py` reading env vars (`JWT_SECRET`, `WEBHOOK_SECRET`, `EVAL_ENABLED`)
 - [ ] Alembic is set up and runs
-- [ ] One error format via `core/errors.py` (`{"error": {"code","message","details"}}`)
-- [ ] `.env.example` and a first README stub
+- [x] One error format via `core/errors.py` (`{"error": {"code","message","details"}}`)
+- [x] `.env.example` and a first README stub
 
 **Gate:** `docker compose up` serves `/docs`, and a bad request returns the standard error shape.
 
 ## M1: Auth + eval hook (about 2 hrs)
-- [ ] Models: users, riders (capacity, load), restaurants
+- [x] Models: users, riders (capacity, load), restaurants
 - [ ] JWT issue and verify, plus `require_role()` dependency
 - [ ] `POST /api/eval/actors`, gated by `EVAL_ENABLED`, returning exactly `{riders, restaurants, customers}` with `id`, `token`, `capacity`
 - [ ] Test: a customer token is rejected on a rider route (403) and a missing token gets 401
