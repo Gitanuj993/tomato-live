@@ -1,9 +1,21 @@
-from fastapi import APIRouter
+import logging
+import random
+import uuid
+
+from fastapi import APIRouter , Depends
+from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError, not_implemented
-from pydantic import BaseModel, Field
-
+from app.core.security import create_access_token
 from app.config import get_settings
+from app.db.base import get_db
+from app.db.models.user import Role
+from app.db.redis import get_redis
+from app.services import location_service
+from app.services.user_service import add_user
+
+log = logging.getLogger("tomato.eval")
 
 router = APIRouter(prefix="/eval", tags=["eval"])
 
