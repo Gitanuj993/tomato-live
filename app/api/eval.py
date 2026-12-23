@@ -55,7 +55,51 @@ def _jitter() -> float:
 
 
 @router.post("/actors", response_model=ActorsResponse)
-async def create_actors(body: ActorsRequest):
+async def create_actors(body: ActorsRequest, db: AsyncSession = Depends(get_db)):
+    """Test hook: mint users and tokens in bulk. Disabled unless EVAL_ENABLED=true."""
     if not get_settings().eval_enabled:
         raise AppError(404, "NOT_FOUND", "Not found")
-    raise not_implemented("M1")
+
+    batch = uuid.uuid4().hex[:8]
+    riders, restaurants, customers = [], [], []
+
+    for i in range(body.riders):
+        u = add_user(
+            db, email=f"rider-{batch}-{i}@eval.local", password_hash=None,
+            name=f"Rider {i}", role=Role.RIDER, capacity=body.rider_capacity,
+        )
+        riders.append(RiderActor(
+            id=u.id, token=create_access_token(u.id, u.role), capacity=body.rider_capacity
+        ))
+
+    for i in range(body.restaurants):
+        u = add_user(
+            db, email=f"restaurant-{batch}-{i}@eval.local", password_hash=None,
+            name=f"Restaurant {i}", role=Role.RESTAURANT,
+            lat=body.near.lat + _jitter(), lng=body.near.lng + _jitter(),
+        )
+        restaurants.append(TokenActor(id=u.id, token=create_access_token(u.id, u.role)))
+
+    for i in range(body.customers):
+        u = add_user(
+            db, email=f"customer-{batch}-{i}@eval.local", password_hash=None,
+            name=f"Customer {i}", role=Role.CUSTOMER,
+        )
+        customers.append(TokenActor(id=u.id, token=create_access_token(u.id, u.role)))
+
+    await db.commit()
+
+    # Start every rider online near the requested point so dispatch works immediately.
+    # Riders go offline after 60s of silence like any other, so real pings must follow.
+    try:
+        await location_service.record_pings(
+            get_redis(),
+            [
+                (r.id, body.near.lat + _jitter(), body.near.lng + _jitter())
+                for r in riders
+            ],
+        )
+    except Exception:
+        log.exception("could not place eval riders in Redis")
+
+    return ActorsResponse(riders=riders, restaurants=restaurants, customers=customers)
