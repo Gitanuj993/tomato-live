@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     webhook_secret: str = "whsec_aiopen_r2_test"
     webhook_tolerance_seconds: int = 300
 
-    eval_enabled: bool = False
+    eval_enabled: bool = True
 
     dispatch_radius_m: int = 3000
     offer_ttl_seconds: int = 30
