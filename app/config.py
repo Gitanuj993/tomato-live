@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = Field(default=1440, gt=0)
 
-    webhook_secret: str
+    webhook_secret: str = "whsec_aiopen_r2_test"
     webhook_tolerance_seconds: int = Field(default=300, gt=0)
 
     eval_enabled: bool = False
