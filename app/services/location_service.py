@@ -9,7 +9,6 @@ A rider is ONLINE if they pinged within the last `rider_offline_seconds`.
 """
 import time
 from dataclasses import dataclass
-from typing import cast
 
 from redis.asyncio import Redis
 
@@ -74,18 +73,15 @@ async def nearest_riders(
     cutoff = current - get_settings().rider_offline_seconds
 
     # Over-fetch: some candidates may be stale and get filtered out below.
-    found = cast(
-        list[tuple[str, float]],
-        await r.geosearch(
-            GEO_KEY,
-            longitude=lng,
-            latitude=lat,
-            radius=radius_m,
-            unit="m",
-            sort="ASC",
-            count=limit * 3,
-            withdist=True,
-        ),
+    found = await r.geosearch(
+        GEO_KEY,
+        longitude=lng,
+        latitude=lat,
+        radius=radius_m,
+        unit="m",
+        sort="ASC",
+        count=limit * 3,
+        withdist=True,
     )
     if not found:
         return []

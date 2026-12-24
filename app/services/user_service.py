@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
 from app.core.security import hash_password
-from app.db.models.user import Restaurant, Rider, Role, User
+from app.db.models.user import Restaurant, Rider, Role, User, new_id
 
 
 def add_user(
@@ -19,9 +19,9 @@ def add_user(
     lng: float | None = None,
 ) -> User:
     """Stage a user plus its role profile. Caller commits."""
-    user = User(email=email.lower(), password_hash=password_hash, name=name, role=role.value)
+    user = User(id=new_id(), email=email.lower(), password_hash=password_hash, name=name, role=role.value)
     db.add(user)
-    # id is generated client-side (default), so it is available before flush.
+    # Column defaults only apply at flush time, so the id is assigned explicitly above.
     if role == Role.RIDER:
         db.add(Rider(user_id=user.id, capacity=capacity, load=0))
     elif role == Role.RESTAURANT:
