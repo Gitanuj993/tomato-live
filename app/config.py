@@ -10,10 +10,10 @@ class Settings(BaseSettings):
     app_name: str = "Tomato Live"
     environment: str = "dev"
 
-    database_url: str = "postgresql+asyncpg://tomato:tomato@localhost:5432/tomato"
+    database_url: str = "postgresql+asyncpg://postgres:root@localhost:5432/tomato"
     redis_url: str = "redis://localhost:6379/0"
 
-    jwt_secret: str = "change-me"
+    jwt_secret: str
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60 * 24
 
