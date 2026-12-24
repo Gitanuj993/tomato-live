@@ -7,7 +7,7 @@ from app.core.security import hash_password
 from app.db.models.user import Restaurant, Rider, Role, User, new_id
 
 
-def add_user(
+async def add_user(
     db: AsyncSession,
     *,
     email: str,
@@ -42,7 +42,7 @@ async def create_user(
 ) -> User:
     if role == Role.RESTAURANT and (lat is None or lng is None):
         raise AppError(422, "VALIDATION_ERROR", "Restaurants need lat and lng")
-    user = add_user(
+    user = await add_user(
         db,
         email=email,
         password_hash=await hash_password(password),
