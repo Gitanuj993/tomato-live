@@ -1,6 +1,5 @@
 
 import logging
-import random
 import uuid
 
 from fastapi import APIRouter, Depends
@@ -12,8 +11,6 @@ from app.core.errors import AppError
 from app.core.security import create_access_token
 from app.db.base import get_db
 from app.db.models.user import Role
-from app.db.redis import get_redis
-from app.services import location_service
 from app.services.user_service import add_user
 
 log = logging.getLogger("tomato.eval")
@@ -22,7 +19,7 @@ router = APIRouter(prefix="/eval", tags=["eval"])
 
 
 # -------------------------
-# Request / Response Schemas
+# Schemas
 # -------------------------
 
 class LatLng(BaseModel):
@@ -34,7 +31,6 @@ class ActorsRequest(BaseModel):
     riders: int = Field(ge=0, le=1000)
     restaurants: int = Field(ge=0, le=1000)
     customers: int = Field(ge=0, le=1000)
-
     near: LatLng
     rider_capacity: int = Field(default=2, ge=1)
 
@@ -57,16 +53,7 @@ class ActorsResponse(BaseModel):
 
 
 # -------------------------
-# Helpers
-# -------------------------
-
-def _jitter() -> float:
-    """Generate small geographic variation around the requested location."""
-    return random.uniform(-0.009, 0.009)
-
-
-# -------------------------
-# Create Evaluation Actors
+# Actor Creation
 # -------------------------
 
 @router.post("/actors", response_model=ActorsResponse)
@@ -75,25 +62,22 @@ async def create_actors(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Evaluation test hook.
+    Evaluation endpoint.
 
-    Creates riders, restaurants, and customers.
-    Generates JWT tokens for each actor.
-    Places riders online in Redis.
+    Creates test riders, restaurants and customers.
+    Returns their IDs and JWT tokens.
 
-    Disabled unless EVAL_ENABLED=true.
+    Enabled only when EVAL_ENABLED=true.
     """
 
-    settings = get_settings()
-
-    if not settings.eval_enabled:
+    if not get_settings().eval_enabled:
         raise AppError(404, "NOT_FOUND", "Not found")
 
     batch = uuid.uuid4().hex[:8]
 
-    riders: list[RiderActor] = []
-    restaurants: list[TokenActor] = []
-    customers: list[TokenActor] = []
+    riders = []
+    restaurants = []
+    customers = []
 
     try:
         # Create riders
@@ -106,8 +90,6 @@ async def create_actors(
                 role=Role.RIDER,
                 capacity=body.rider_capacity,
             )
-
-            await db.flush()
 
             riders.append(
                 RiderActor(
@@ -125,11 +107,9 @@ async def create_actors(
                 password_hash=None,
                 name=f"Restaurant {i}",
                 role=Role.RESTAURANT,
-                lat=body.near.lat + _jitter(),
-                lng=body.near.lng + _jitter(),
+                lat=body.near.lat,
+                lng=body.near.lng,
             )
-
-            await db.flush()
 
             restaurants.append(
                 TokenActor(
@@ -148,8 +128,6 @@ async def create_actors(
                 role=Role.CUSTOMER,
             )
 
-            await db.flush()
-
             customers.append(
                 TokenActor(
                     id=user.id,
@@ -157,34 +135,12 @@ async def create_actors(
                 )
             )
 
-        # Persist all actors
         await db.commit()
 
     except Exception:
         await db.rollback()
-        log.exception("Failed to create evaluation actors")
+        log.exception("Evaluation actor creation failed")
         raise
-
-    # Redis is intentionally outside the DB transaction.
-    # Actor creation should remain successful even if Redis is unavailable.
-    if riders:
-        try:
-            redis = get_redis()
-
-            await location_service.record_pings(
-                redis,
-                [
-                    (
-                        rider.id,
-                        body.near.lat + _jitter(),
-                        body.near.lng + _jitter(),
-                    )
-                    for rider in riders
-                ],
-            )
-
-        except Exception:
-            log.exception("Could not place evaluation riders in Redis")
 
     return ActorsResponse(
         riders=riders,
