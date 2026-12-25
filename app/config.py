@@ -1,7 +1,7 @@
 
 from functools import lru_cache
 
-from pydantic import Field, field_validator
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,9 +19,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://postgres:root@localhost:5432/tomato"
     redis_url: str = "redis://localhost:6379/0"
 
-    jwt_secret: str
+    jwt_secret: str = "change-me"
     jwt_algorithm: str = "HS256"
-    jwt_expire_minutes: int = Field(default=1440, gt=0)
+    jwt_expire_minutes: int = 60 * 24
 
     webhook_secret: str = "whsec_aiopen_r2_test"
     webhook_tolerance_seconds: int = Field(default=300, gt=0)
@@ -35,6 +35,15 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def async_driver(cls, v: str) -> str:
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+asyncpg://" + v[len(prefix):]
+        return v
+
+    @field_validator("database_url")
+    @classmethod
+    def _async_driver(cls, v: str) -> str:
+        # Hosts like Render hand out postgres:// or postgresql:// URLs.
         for prefix in ("postgres://", "postgresql://"):
             if v.startswith(prefix):
                 return "postgresql+asyncpg://" + v[len(prefix):]

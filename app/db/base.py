@@ -1,10 +1,6 @@
 from collections.abc import AsyncIterator
 
-from sqlalchemy.ext.asyncio import (
-    AsyncSession,
-    async_sessionmaker,
-    create_async_engine,
-)
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
 from app.config import get_settings
@@ -34,13 +30,9 @@ async def get_db() -> AsyncIterator[AsyncSession]:
         yield session
 
 
-async def close_db() -> None:
-    await engine.dispose()
-
-
 async def create_tables() -> None:
-    """Temporary development helper. Use Alembic in production."""
-    import app.db.models  # Register models
+    """M1 convenience: create tables on startup. Replaced by Alembic migrations later."""
+    import app.db.models  # noqa: F401  (registers models on Base.metadata)
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
