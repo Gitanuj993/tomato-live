@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     app_name: str = "Tomato Live"
     environment: str = "dev"
 
-    database_url: str
+    database_url: str = "postgresql+asyncpg://postgres:root@localhost:5432/tomato"
     redis_url: str = "redis://localhost:6379/0"
 
     jwt_secret: str

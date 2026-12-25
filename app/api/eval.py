@@ -82,7 +82,7 @@ async def create_actors(
     try:
         # Create riders
         for i in range(body.riders):
-            user = add_user(
+            user = await add_user(
                 db,
                 email=f"rider-{batch}-{i}@eval.local",
                 password_hash=None,
@@ -101,7 +101,7 @@ async def create_actors(
 
         # Create restaurants
         for i in range(body.restaurants):
-            user = add_user(
+            user = await add_user(
                 db,
                 email=f"restaurant-{batch}-{i}@eval.local",
                 password_hash=None,
@@ -120,7 +120,7 @@ async def create_actors(
 
         # Create customers
         for i in range(body.customers):
-            user = add_user(
+            user = await add_user(
                 db,
                 email=f"customer-{batch}-{i}@eval.local",
                 password_hash=None,
