@@ -67,3 +67,6 @@ TRUNCATE TABLE
     restaurants,
     users
 RESTART IDENTITY CASCADE;
+
+
+-- test]
