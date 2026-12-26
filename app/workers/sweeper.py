@@ -7,7 +7,7 @@ import asyncio
 import logging
 
 from app.config import get_settings
-from app.db.redis import get_redis
+from app.db.redis_client import get_redis
 from app.services import location_service
 
 log = logging.getLogger("tomato.sweeper")

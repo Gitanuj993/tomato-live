@@ -8,7 +8,7 @@ from app.core.deps import require_roles
 from app.core.errors import AppError
 from app.db.base import get_db
 from app.db.models.user import Role
-from app.db.redis import get_redis
+from app.db.redis_client import get_redis
 from app.services import location_service, user_service
 from app.services.location_service import MAX_LAT
 
