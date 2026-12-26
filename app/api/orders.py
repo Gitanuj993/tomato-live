@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field
 from app.core.errors import not_implemented
 from app.core.deps import Principal, get_principal
 from app.services import order_service as service
-from app.services.order_service import to_response
 from app.db.base import get_db
 
 router = APIRouter(prefix="/orders", tags=["orders"])
@@ -97,3 +96,11 @@ async def get_order(
     service.ensure_can_view(principal, order)
 
     return to_response(order)
+
+def to_response(order):
+    return OrderResponse(
+        id=order.id,
+        status=order.status,
+        total=order.total_cents / 100,
+        rider_id=order.rider_id,
+    )
