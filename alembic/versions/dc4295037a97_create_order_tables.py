@@ -75,7 +75,6 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_payment_events_order_id'), 'payment_events', ['order_id'], unique=False)
-    op.drop_constraint(op.f('users_email_key'), 'users', type_='unique')
     # ### end Alembic commands ###
 
 
