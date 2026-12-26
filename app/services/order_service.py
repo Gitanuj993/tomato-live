@@ -1,3 +1,9 @@
+import logging
+
+from sqlalchemy import exc
+
+logger = logging.getLogger(__name__)
+#
 import hashlib
 import json
 
@@ -47,7 +53,13 @@ async def create_order(
     )
     req_hash = _request_hash(payload)
 
+    
+
     db.add(order)
+    # Persist the order first within the current transaction.
+    # This does NOT commit the transaction.
+    await db.flush()
+    
     db.add(
         IdempotencyKey(
             user_id=customer_id, key=idempotency_key, request_hash=req_hash, order_id=order.id
@@ -65,9 +77,12 @@ async def create_order(
     try:
         await db.commit()
         return order, True
-    except IntegrityError:
-        # Someone already used this key (a retry, or a parallel duplicate). Our whole
-        # transaction rolls back, so no second order can exist.
+    
+    except IntegrityError as exc:
+        logger.exception(
+            "Order creation failed due to database integrity error: %s",
+            exc.orig,
+                )
         await db.rollback()
 
     result = await db.execute(
