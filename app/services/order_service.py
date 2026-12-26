@@ -2,6 +2,8 @@ import logging
 
 from sqlalchemy import exc
 
+from app import db
+
 logger = logging.getLogger(__name__)
 #
 import hashlib
@@ -52,7 +54,28 @@ async def create_order(
         delivery_lng=payload["delivery_lng"],
     )
     req_hash = _request_hash(payload)
+    result = await db.execute(
+    select(IdempotencyKey).where(
+        IdempotencyKey.user_id == customer_id,
+        IdempotencyKey.key == idempotency_key,
+    )
+)
 
+    existing = result.scalar_one_or_none()
+    if existing:
+        if existing.request_hash != req_hash:
+            raise AppError(
+            409,
+            "IDEMPOTENCY_KEY_REUSED",
+            "This Idempotency-Key was already used with a different request body",
+            )
+
+        order = await db.get(Order, existing.order_id)
+        raise AppError(
+                    200,
+                    "Order is replayed",
+                    "Order is already created,no need to order again!",
+                    )
     
 
     db.add(order)
