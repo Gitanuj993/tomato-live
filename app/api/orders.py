@@ -1,9 +1,14 @@
 from enum import Enum
 
-from fastapi import APIRouter, Header
+from fastapi import APIRouter, Header, Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
 from pydantic import BaseModel, Field
 
 from app.core.errors import not_implemented
+from app.core.deps import Principal, get_principal
+from app.services import order_service as service
+from app.services.order_service import to_response
+from app.db.base import get_db
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -45,16 +50,50 @@ class OrderResponse(BaseModel):
 @router.post("", response_model=OrderResponse, status_code=201)
 async def create_order(
     body: CreateOrderRequest,
-    idempotency_key: str = Header(min_length=1, alias="Idempotency-Key"),
+    idempotency_key: str = Header(
+        min_length=1,
+        alias="Idempotency-Key",
+    ),
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
 ):
-    raise not_implemented("M2")
+    payload = body.model_dump()
+
+    order, created = await service.create_order(
+        db=db,
+        customer_id=principal.id,
+        idempotency_key=idempotency_key,
+        payload=payload,
+    )
+
+    return to_response(order)
 
 
 @router.post("/{order_id}/status", response_model=OrderResponse)
-async def update_order_status(order_id: str, body: StatusUpdateRequest):
-    raise not_implemented("M2")
+async def update_order_status(
+    order_id: str,
+    body: StatusUpdateRequest,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    order = await service.change_status(
+        db=db,
+        principal=principal,
+        order_id=order_id,
+        target=body.status,
+    )
+
+    return to_response(order)
 
 
 @router.get("/{order_id}", response_model=OrderResponse)
-async def get_order(order_id: str):
-    raise not_implemented("M2")
+async def get_order(
+    order_id: str,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(get_principal),
+):
+    order = await service.get_order(db, order_id)
+
+    service.ensure_can_view(principal, order)
+
+    return to_response(order)
