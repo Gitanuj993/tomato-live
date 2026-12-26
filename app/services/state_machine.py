@@ -75,6 +75,7 @@ def actor_may(
         return is_rider
     if target == S.CANCELLED:
         if is_restaurant:
-            return True
-        return is_customer and current in CUSTOMER_CANCELLABLE
+            return current in CANCELLABLE
+        if is_customer:
+            return current in CUSTOMER_CANCELLABLE
     return False
