@@ -4,10 +4,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
 from app.core.security import hash_password
-from app.db.models.user import Restaurant, Rider, Role, User
+from app.db.models.user import Restaurant, Rider, Role, User, new_id
 
 
-def add_user(
+async def add_user(
     db: AsyncSession,
     *,
     email: str,
@@ -18,14 +18,46 @@ def add_user(
     lat: float | None = None,
     lng: float | None = None,
 ) -> User:
-    """Stage a user plus its role profile. Caller commits."""
-    user = User(email=email.lower(), password_hash=password_hash, name=name, role=role.value)
+
+    if role == Role.RESTAURANT and (lat is None or lng is None):
+        raise AppError(
+            422,
+            "VALIDATION_ERROR",
+            "Restaurants need lat and lng",
+        )
+
+    user = User(
+        id=new_id(),
+        email=email.lower(),
+        password_hash=password_hash,
+        name=name,
+        role=role.value,
+    )
+
     db.add(user)
-    # id is generated client-side (default), so it is available before flush.
+
+    # IMPORTANT: Insert User into PostgreSQL first.
+    await db.flush()
+
     if role == Role.RIDER:
-        db.add(Rider(user_id=user.id, capacity=capacity, load=0))
+        db.add(
+            Rider(
+                user_id=user.id,
+                capacity=capacity,
+                load=0,
+            )
+        )
+
     elif role == Role.RESTAURANT:
-        db.add(Restaurant(user_id=user.id, name=name, lat=lat, lng=lng))
+        db.add(
+            Restaurant(
+                user_id=user.id,
+                name=name,
+                lat=lat,
+                lng=lng,
+            )
+        )
+
     return user
 
 
@@ -42,7 +74,7 @@ async def create_user(
 ) -> User:
     if role == Role.RESTAURANT and (lat is None or lng is None):
         raise AppError(422, "VALIDATION_ERROR", "Restaurants need lat and lng")
-    user = add_user(
+    user = await add_user(
         db,
         email=email,
         password_hash=await hash_password(password),
