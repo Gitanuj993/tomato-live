@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from tests.conftest import auth, pay_order
+from tests.not_implemented.conftest import auth, pay_order
 
 
 @pytest.fixture(scope="module")

@@ -5,7 +5,7 @@ import pytest
 from redis.asyncio import Redis
 
 from app.services import location_service as loc
-from tests.conftest import REDIS_URL, auth
+from tests.not_implemented.conftest import REDIS_URL, auth
 
 pytestmark = pytest.mark.skipif(not REDIS_URL, reason="redis-server not available")
 
@@ -173,7 +173,7 @@ def test_bulk_pings_are_cheap(sync_redis):
 
     async def go(_unused):
         # Same pool settings as the app, hit with 2000 concurrent single pings.
-        import app.db.redis as app_redis
+        import app.db.redis_client as app_redis
 
         app_redis._client = None
         r = app_redis.get_redis()
