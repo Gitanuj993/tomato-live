@@ -1,4 +1,4 @@
---  Create Users
+r--  Create Users
 CREATE TABLE users (
     id VARCHAR(32) PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -34,6 +34,8 @@ CREATE TABLE restaurants (
         REFERENCES users(id)
 );
 
+-- Table Customers
+
 -- 2. Create indexes
 CREATE UNIQUE INDEX ix_users_email ON users(email);
 
@@ -60,6 +62,8 @@ CHECK (lng BETWEEN -180 AND 180);
 SELECT * FROM users;
 SELECT * FROM riders;
 SELECT * FROM restaurants;
+SELECT * FROM orders ;
+SELECT * FROM idempotency_keys ;
 
 -- Clear all three table Truncate
 TRUNCATE TABLE
@@ -68,5 +72,17 @@ TRUNCATE TABLE
     users
 RESTART IDENTITY CASCADE;
 
+-- See tables
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'public'
+ORDER BY table_name;
 
 -- test]
+SELECT id, name, email, role
+FROM users;
+
+-- see order id 
+SELECT id, customer_id, restaurant_id, status, total_cents, created_at
+FROM orders
+ORDER BY created_at DESC;
