@@ -30,6 +30,7 @@ def create_app() -> FastAPI:
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         allow_headers=["*"],
+        # expose_headers=["X-Request-ID"],
     )
 
     @app.middleware("http")
@@ -40,7 +41,7 @@ def create_app() -> FastAPI:
         return response
 
     @app.get("/health", tags=["meta"])
-    async def health():
+    def health():
         return {"status": "ok"}
 
     @app.get("/", tags=["meta"])
