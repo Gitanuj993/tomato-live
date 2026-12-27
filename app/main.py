@@ -2,6 +2,7 @@ import logging
 import uuid
 
 from fastapi import APIRouter, FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import auth, eval as eval_api, orders, payments, riders, support, tracking
 from app.config import get_settings
@@ -23,6 +24,13 @@ def create_app() -> FastAPI:
     )
 
     register_error_handlers(app)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["*"],
+    )
 
     @app.middleware("http")
     async def request_id(request: Request, call_next):
